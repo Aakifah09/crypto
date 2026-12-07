@@ -22,6 +22,7 @@ Compares post-quantum algorithms (ML-KEM, ML-DSA via liboqs) with classical base
 | `scripts/run_profiles.py` | Module 2: starts one container per profile, in random order |
 | `scripts/make_example_data.py` | Module 2: generates the synthetic example CSVs |
 | `tests/test_measurement.py`, `tests/fixtures.py` | Module 2 self-test and test functions |
+| `dashboard.py` | Interactive Streamlit dashboard for benchmark results |
 | `results/` | Module 1 correctness output; Module 2 raw data, summaries and figures; Module 3 experimental results |
 | `sustained/`, `sustained_long/` | Module 2 sustained-load runs |
 | `examples/` | Synthetic example data (not real measurements) |
@@ -43,6 +44,21 @@ Everything runs inside Docker, as the report specifies (Sec. 4.1): liboqs is com
 Module 1 needs nothing else on your machine: no Python, compiler or CMake.
 
 Module 2's profile driver (`scripts/run_profiles.py`) is a small standard-library Python script and needs Python 3 on the host. Without it, start each profile by hand with the Docker commands shown in the Module 2 section (`--dry-run` prints them).
+
+## Streamlit dashboard
+
+Install the dashboard requirements and start it from the repository folder:
+
+```bash
+python -m pip install -r requirements-dashboard.txt
+python -m streamlit run dashboard.py
+```
+
+The dashboard defaults to the primary filtered experimental results. Use the sidebar to switch
+between all recorded runs and synthetic example data, select the latest run per profile, pool runs
+or choose an individual run, and filter by resource profile, algorithm and operation. Latency,
+throughput, reliability and filtered raw records are available in separate tabs. The dashboard
+reads existing CSV files; it does not run benchmarks or modify result data.
 
 ## Run
 

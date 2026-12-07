@@ -23,6 +23,8 @@ Compares post-quantum algorithms (ML-KEM, ML-DSA via liboqs) with classical base
 | `scripts/make_example_data.py` | Module 2: generates the synthetic example CSVs |
 | `tests/test_measurement.py`, `tests/fixtures.py` | Module 2 self-test and test functions |
 | `dashboard.py` | Interactive Streamlit dashboard for benchmark results |
+| `dashboard_docker.py` | Live Docker control and container monitoring for the dashboard |
+| `requirements-dashboard.txt` | Streamlit dashboard dependencies |
 | `results/` | Module 1 correctness output; Module 2 raw data, summaries and figures; Module 3 experimental results |
 | `sustained/`, `sustained_long/` | Module 2 sustained-load runs |
 | `examples/` | Synthetic example data (not real measurements) |
@@ -54,11 +56,16 @@ python -m pip install -r requirements-dashboard.txt
 python -m streamlit run dashboard.py
 ```
 
+Keep Docker Desktop running. In the **Live Docker benchmark** panel, build the benchmark image,
+choose profiles and sweep repeats, then start a run. The panel refreshes every two seconds with
+container CPU and memory use and trend charts, live logs, and trial/batch counts. The stop button
+only stops containers started by this dashboard. Live output is isolated in `results/dashboard_runs/`.
+
 The dashboard defaults to the primary filtered experimental results. Use the sidebar to switch
 between all recorded runs and synthetic example data, select the latest run per profile, pool runs
-or choose an individual run, and filter by resource profile, algorithm and operation. Latency,
-throughput, reliability and filtered raw records are available in separate tabs. The dashboard
-reads existing CSV files; it does not run benchmarks or modify result data.
+or choose an individual run, and filter by resource profile, algorithm and operation. Select
+**Dashboard-launched runs** to view the live run results in the latency, throughput, reliability
+and data tabs. The default datasets remain read-only.
 
 ## Run
 

@@ -6,6 +6,11 @@ import pandas as pd
 import streamlit as st
 
 from analysis.summarize import select_runs
+from dashboard_docker import (
+    LIVE_THROUGHPUT_PATH,
+    LIVE_TRIALS_PATH,
+    render_live_docker_panel,
+)
 
 
 ROOT = Path(__file__).resolve().parent
@@ -22,8 +27,27 @@ DATASETS = {
         ROOT / "examples" / "trials.csv",
         ROOT / "examples" / "throughput.csv",
     ),
+    "Dashboard-launched runs": (LIVE_TRIALS_PATH, LIVE_THROUGHPUT_PATH),
 }
 PROFILE_ORDER = ("C0", "C1", "C2", "C3")
+EMPTY_TRIAL_COLUMNS = [
+    "run_id",
+    "timestamp_utc",
+    "profile",
+    "algorithm",
+    "operation",
+    "latency_ms",
+    "success",
+]
+EMPTY_BATCH_COLUMNS = [
+    "run_id",
+    "timestamp_utc",
+    "profile",
+    "algorithm",
+    "operation",
+    "throughput_ops_s",
+    "success",
+]
 
 
 @st.cache_data(show_spinner=False)
@@ -147,21 +171,39 @@ def main() -> None:
         "Explore latency, throughput, and reliability across Docker resource profiles "
         "for post-quantum and classical algorithms."
     )
+    render_live_docker_panel(ROOT)
 
     with st.sidebar:
         st.header("Dataset")
         dataset_name = st.selectbox("Results source", list(DATASETS))
         trials_path, batches_path = DATASETS[dataset_name]
-        if not trials_path.is_file() or not batches_path.is_file():
+        if dataset_name == "Dashboard-launched runs":
+            try:
+                all_trials = (
+                    _read_dataset(trials_path)
+                    if trials_path.is_file()
+                    else pd.DataFrame(columns=EMPTY_TRIAL_COLUMNS)
+                )
+                all_batches = (
+                    _read_dataset(batches_path)
+                    if batches_path.is_file()
+                    else pd.DataFrame(columns=EMPTY_BATCH_COLUMNS)
+                )
+            except (OSError, pd.errors.EmptyDataError, pd.errors.ParserError) as exc:
+                st.error(f"Could not load live result data: {exc}")
+                st.stop()
+            if not trials_path.is_file() and not batches_path.is_file():
+                st.info("No dashboard-launched result rows yet.")
+        elif not trials_path.is_file() or not batches_path.is_file():
             st.error(f"Could not find both CSV files for {dataset_name}.")
             st.stop()
-
-        try:
-            all_trials = _read_dataset(trials_path)
-            all_batches = _read_dataset(batches_path)
-        except (OSError, pd.errors.EmptyDataError, pd.errors.ParserError) as exc:
-            st.error(f"Could not load the selected CSV data: {exc}")
-            st.stop()
+        else:
+            try:
+                all_trials = _read_dataset(trials_path)
+                all_batches = _read_dataset(batches_path)
+            except (OSError, pd.errors.EmptyDataError, pd.errors.ParserError) as exc:
+                st.error(f"Could not load the selected CSV data: {exc}")
+                st.stop()
 
         _require_columns(
             all_trials,

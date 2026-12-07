@@ -4,3 +4,4 @@ __pycache__/
 venv/
 
 smoke/
+results/dashboard_runs/

@@ -31,6 +31,11 @@ def main() -> int:
     ap.add_argument("--image", default="pqc-benchmark")
     ap.add_argument("--profiles", default=",".join(PROFILES))
     ap.add_argument("--results", default="results", help="host folder mounted at /app/results")
+    ap.add_argument(
+        "--output-dir",
+        default="results",
+        help="result folder inside the container, relative to /app",
+    )
     ap.add_argument("--order", choices=["random", "fixed"], default="random")
     ap.add_argument("--seed", type=int, default=None)
     ap.add_argument("--repeat", type=int, default=1)
@@ -52,7 +57,7 @@ def main() -> int:
             cmd = ["docker", "run", "--rm", "--name", f"pqc-{name}-{run_id}", *PROFILES[name].docker_flags(),
                    "-v", f"{results}:/app/results", a.image,
                    "python", "-m", "benchmark.runner", "--profile", name, "--run-id", run_id,
-                   "--out", "results", *a.runner_args]
+            "--out", a.output_dir, *a.runner_args]
             print("$ " + " ".join(cmd), flush=True)
             if a.dry_run:
                 continue

@@ -204,6 +204,10 @@ def render_live_docker_panel(root: Path) -> None:
         st.success(f"Docker Engine is ready (server {docker_status.stdout.strip()}).")
     else:
         st.warning(docker_error or "Docker Engine is unavailable.")
+        st.info(
+            "Live Docker controls are unavailable, but the saved CSV dashboards below still work. "
+            "The primary pre-recorded results are selected by default."
+        )
 
     run_process = st.session_state.get("dashboard_run_process")
     build_process = st.session_state.get("dashboard_build_process")

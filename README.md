@@ -60,6 +60,8 @@ Keep Docker Desktop running. In the **Live Docker benchmark** panel, build the b
 choose profiles and sweep repeats, then start a run. The panel refreshes every two seconds with
 container CPU and memory use and trend charts, live logs, and trial/batch counts. The stop button
 only stops containers started by this dashboard. Live output is isolated in `results/dashboard_runs/`.
+If Docker is unavailable, the live controls are disabled and the saved CSV dashboards continue to
+work; the primary pre-recorded results are selected by default.
 
 The dashboard defaults to the primary filtered experimental results. Use the sidebar to switch
 between all recorded runs and synthetic example data, select the latest run per profile, pool runs
